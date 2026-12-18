@@ -1,0 +1,908 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f6f7fb">
+  <title>오답노트 - 틀린 문제를 내 것으로</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      color-scheme: light;
+      --ink: #20243a;
+      --muted: #8d91a5;
+      --line: #eceef4;
+      --surface: #fff;
+      --bg: #f6f7fb;
+      --purple: #6f62e8;
+      --purple-dark: #584bd0;
+      --purple-soft: #f0efff;
+      --green: #28a879;
+      --orange: #e69b4d;
+      --shadow: 0 14px 40px rgba(37, 40, 75, .07);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "DM Sans", "Noto Sans KR", sans-serif;
+      font-size: 14px;
+    }
+
+    button, input, textarea, select { font: inherit; }
+    button { cursor: pointer; }
+    .app-shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 4;
+      display: flex;
+      width: 248px;
+      flex-direction: column;
+      padding: 28px 18px 22px;
+      background: #fff;
+      border-right: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 10px; }
+    .brand-mark {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      border-radius: 12px;
+      background: var(--purple);
+      color: white;
+      box-shadow: 0 6px 15px #6f62e840;
+    }
+    .brand-name { font-size: 17px; font-weight: 800; letter-spacing: -.7px; }
+    .brand-name span { color: var(--purple); }
+    .nav-label { margin: 42px 10px 12px; color: #b0b3c1; font-size: 10px; font-weight: 800; letter-spacing: 1.1px; }
+    .nav-item {
+      display: flex;
+      min-height: 44px;
+      align-items: center;
+      gap: 12px;
+      margin: 2px 0;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: #777b91;
+      text-align: left;
+      transition: .18s ease;
+    }
+    .nav-item:hover { background: #f8f8fc; color: var(--ink); }
+    .nav-item.active { background: var(--purple-soft); color: var(--purple); font-weight: 700; }
+    .nav-item svg { width: 18px; height: 18px; }
+    .nav-count {
+      display: grid;
+      width: 22px;
+      height: 22px;
+      margin-left: auto;
+      place-items: center;
+      border-radius: 7px;
+      background: #fff;
+      color: var(--purple);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .sidebar-bottom { margin-top: auto; }
+    .focus-card {
+      padding: 17px 15px;
+      border: 1px solid #eeedff;
+      border-radius: 14px;
+      background: linear-gradient(140deg, #f8f7ff, #fff);
+    }
+    .focus-icon { color: #f0ac52; font-size: 18px; }
+    .focus-card strong { display: block; margin: 8px 0 5px; font-size: 13px; }
+    .focus-card p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.65; }
+    .profile { display: flex; align-items: center; gap: 10px; margin: 21px 5px 0; }
+    .avatar {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border-radius: 50%;
+      background: #e8e5ff;
+      color: var(--purple);
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .profile-name { font-size: 12px; font-weight: 700; }
+    .profile-caption { margin-top: 3px; color: var(--muted); font-size: 10px; }
+
+    main { width: calc(100% - 248px); margin-left: 248px; }
+    .topbar {
+      display: flex;
+      height: 76px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4.4%;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255,255,255,.82);
+    }
+    .breadcrumb { color: #a0a3b2; font-size: 12px; }
+    .breadcrumb strong { color: var(--ink); font-weight: 600; }
+    .top-actions { display: flex; align-items: center; gap: 11px; }
+    .date-label { margin-right: 8px; color: #888ca0; font-size: 12px; }
+    .icon-button {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+      color: #777b91;
+    }
+    .icon-button svg { width: 17px; height: 17px; }
+    .content { width: min(1120px, 100%); margin: 0 auto; padding: 36px 4.4% 55px; }
+    .welcome-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; }
+    .eyebrow { margin-bottom: 9px; color: var(--purple); font-size: 11px; font-weight: 800; letter-spacing: .9px; }
+    h1 { margin: 0; font-size: clamp(24px, 3vw, 30px); letter-spacing: -1.2px; }
+    .subtitle { margin: 9px 0 0; color: var(--muted); font-size: 13px; }
+    .primary-button {
+      display: inline-flex;
+      min-height: 42px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 16px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--purple);
+      color: white;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 6px 15px #6f62e833;
+      transition: .18s ease;
+      white-space: nowrap;
+    }
+    .primary-button:hover { transform: translateY(-1px); background: var(--purple-dark); }
+    .primary-button svg { width: 16px; height: 16px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-top: 29px; }
+    .stat-card {
+      position: relative;
+      min-height: 115px;
+      overflow: hidden;
+      padding: 17px 18px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+    .stat-top { display: flex; align-items: center; justify-content: space-between; color: #85899c; font-size: 11px; }
+    .stat-icon { display: grid; width: 29px; height: 29px; place-items: center; border-radius: 9px; }
+    .stat-icon svg { width: 15px; height: 15px; }
+    .stat-icon.purple { background: #f0efff; color: var(--purple); }
+    .stat-icon.green { background: #e8f8f1; color: var(--green); }
+    .stat-icon.orange { background: #fff4e8; color: var(--orange); }
+    .stat-number { margin-top: 8px; font-size: 25px; font-weight: 800; letter-spacing: -1px; }
+    .stat-number small { margin-left: 3px; color: #9da0ae; font-size: 11px; font-weight: 500; letter-spacing: 0; }
+    .stat-foot { margin-top: 2px; color: #a2a5b2; font-size: 10px; }
+    .progress-card { display: flex; align-items: center; justify-content: space-between; }
+    .progress-copy { min-width: 0; }
+    .progress-ring {
+      display: grid;
+      width: 62px;
+      height: 62px;
+      flex: 0 0 auto;
+      place-items: center;
+      border-radius: 50%;
+      background: conic-gradient(var(--purple) var(--progress, 0%), #eeedf8 0);
+    }
+    .progress-ring::before {
+      position: absolute;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: white;
+      content: "";
+    }
+    .progress-ring span { z-index: 1; font-size: 12px; font-weight: 800; }
+    .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 36px 0 15px; }
+    .section-heading h2 { margin: 0; font-size: 16px; letter-spacing: -.4px; }
+    .section-heading p { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
+    .text-button { padding: 6px 0; border: 0; background: transparent; color: var(--purple); font-size: 11px; font-weight: 700; }
+    .review-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 16px 19px;
+      border: 1px solid #e8e5ff;
+      border-radius: 13px;
+      background: linear-gradient(105deg, #f1efff 0%, #fbfaff 65%, #fff 100%);
+    }
+    .banner-left { display: flex; align-items: center; gap: 13px; }
+    .banner-symbol { display: grid; width: 39px; height: 39px; place-items: center; border-radius: 12px; background: #fff; color: var(--purple); }
+    .banner-symbol svg { width: 19px; height: 19px; }
+    .banner-title { font-size: 12px; font-weight: 700; }
+    .banner-copy { margin-top: 4px; color: #8b8ba2; font-size: 10px; }
+    .banner-button { min-height: 36px; padding: 0 13px; border: 1px solid #dedbff; border-radius: 9px; background: #fff; color: var(--purple); font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .banner-button:hover { border-color: var(--purple); }
+    .list-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 18px 0 12px; }
+    .filter-tabs { display: flex; align-items: center; gap: 5px; }
+    .filter-tab { padding: 8px 11px; border: 0; border-radius: 8px; background: transparent; color: #9295a7; font-size: 11px; }
+    .filter-tab.active { background: #fff; color: var(--purple); font-weight: 700; box-shadow: 0 2px 8px #2c31500c; }
+    .toolbar-right { display: flex; gap: 8px; }
+    .search-wrap { position: relative; }
+    .search-wrap svg { position: absolute; top: 10px; left: 10px; width: 15px; height: 15px; color: #a5a8b5; }
+    .search-input, .subject-select {
+      height: 35px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      outline: none;
+      background: #fff;
+      color: var(--ink);
+      font-size: 10px;
+    }
+    .search-input { width: 190px; padding: 0 10px 0 31px; }
+    .subject-select { max-width: 140px; padding: 0 25px 0 10px; }
+    .search-input:focus, .subject-select:focus { border-color: #b6b0ff; }
+    .question-list { display: grid; gap: 10px; }
+    .question-card {
+      padding: 16px 17px 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      transition: .18s ease;
+    }
+    .question-card:hover { border-color: #dedcff; box-shadow: 0 5px 16px #2c31500a; }
+    .question-meta { display: flex; align-items: center; gap: 8px; }
+    .subject-tag { padding: 5px 8px; border-radius: 6px; background: #f1f0ff; color: #7165d8; font-size: 9px; font-weight: 700; }
+    .question-date { color: #adb0bc; font-size: 10px; }
+    .status-tag { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; color: var(--orange); font-size: 10px; }
+    .status-tag.done { color: var(--green); }
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .question-title { margin: 11px 0 7px; font-size: 13px; font-weight: 700; line-height: 1.6; }
+    .question-preview { display: -webkit-box; overflow: hidden; color: #85899a; font-size: 11px; line-height: 1.6; -webkit-box-orient: vertical; -webkit-line-clamp: 1; }
+    .question-bottom { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 13px; padding-top: 11px; border-top: 1px solid #f1f1f5; }
+    .question-bottom-label { color: #a1a4b1; font-size: 10px; }
+    .card-actions { display: flex; align-items: center; gap: 7px; }
+    .small-button { min-height: 29px; padding: 0 10px; border: 1px solid var(--line); border-radius: 7px; background: #fff; color: #777b90; font-size: 10px; }
+    .small-button:hover { border-color: #c9c4ff; color: var(--purple); }
+    .small-button.mark-button { border-color: #e5e2ff; background: #f8f7ff; color: var(--purple); font-weight: 700; }
+    .empty-state { padding: 43px 15px; border: 1px dashed #dedfea; border-radius: 12px; background: #fff; color: var(--muted); text-align: center; }
+    .empty-state strong { display: block; margin: 10px 0 5px; color: var(--ink); font-size: 13px; }
+    .empty-state p { margin: 0; font-size: 11px; }
+    .empty-icon { color: #b0aafa; font-size: 26px; }
+    footer { padding: 24px 0 5px; color: #b0b2bd; font-size: 10px; text-align: center; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      overflow: auto;
+      padding: 20px;
+      background: rgba(31, 33, 54, .42);
+      backdrop-filter: blur(3px);
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: min(520px, 100%);
+      max-height: calc(100vh - 40px);
+      overflow: auto;
+      padding: 23px;
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: 0 22px 70px #17183230;
+    }
+    .modal-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 18px; }
+    .modal-header h2 { margin: 0; font-size: 18px; letter-spacing: -.5px; }
+    .modal-header p { margin: 6px 0 0; color: var(--muted); font-size: 11px; }
+    .close-button { display: grid; width: 30px; height: 30px; place-items: center; border: 0; border-radius: 8px; background: #f6f6fa; color: #777b8f; font-size: 18px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .field { display: flex; flex-direction: column; gap: 7px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { color: #565a70; font-size: 11px; font-weight: 700; }
+    .field label span { color: #e17979; }
+    .field input, .field textarea, .field select {
+      width: 100%;
+      border: 1px solid #e7e8ef;
+      border-radius: 8px;
+      outline: none;
+      background: #fff;
+      color: var(--ink);
+      font-size: 11px;
+    }
+    .field input, .field select { height: 38px; padding: 0 11px; }
+    .field textarea { min-height: 76px; resize: vertical; padding: 10px 11px; line-height: 1.6; }
+    .field input:focus, .field textarea:focus, .field select:focus { border-color: #b6b0ff; box-shadow: 0 0 0 3px #f4f2ff; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+    .secondary-button { min-height: 39px; padding: 0 14px; border: 1px solid var(--line); border-radius: 9px; background: #fff; color: #777b90; font-size: 11px; }
+    .modal-footer .primary-button { min-height: 39px; }
+    .review-modal { width: min(570px, 100%); }
+    .review-progress { color: var(--purple); font-size: 10px; font-weight: 700; }
+    .review-question { margin: 20px 0 18px; padding: 18px; border-radius: 12px; background: #f8f7ff; }
+    .review-question h3 { margin: 11px 0 0; font-size: 15px; line-height: 1.7; }
+    .review-answer { display: none; margin-top: 12px; padding: 15px; border: 1px solid #e9e7fa; border-radius: 10px; background: #fff; }
+    .review-answer.visible { display: block; }
+    .review-answer h4 { margin: 0 0 7px; color: var(--purple); font-size: 11px; }
+    .review-answer p { margin: 0; color: #62667b; font-size: 12px; line-height: 1.75; white-space: pre-wrap; }
+    .review-note { margin: 11px 0 0; color: #9295a7; font-size: 10px; line-height: 1.7; white-space: pre-wrap; }
+    .review-modal-footer { display: flex; justify-content: space-between; gap: 10px; margin-top: 17px; }
+    .review-modal-footer .primary-button { min-height: 39px; }
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 20;
+      padding: 12px 16px;
+      transform: translateY(12px);
+      border-radius: 10px;
+      background: #26283e;
+      color: #fff;
+      font-size: 11px;
+      opacity: 0;
+      pointer-events: none;
+      transition: .2s ease;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    @media (max-width: 1000px) {
+      .sidebar { width: 220px; }
+      main { width: calc(100% - 220px); margin-left: 220px; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .content { padding-right: 3.5%; padding-left: 3.5%; }
+    }
+    @media (max-width: 700px) {
+      .sidebar { position: static; width: 100%; height: auto; flex-direction: row; align-items: center; padding: 13px 16px; border-right: 0; border-bottom: 1px solid var(--line); }
+      .app-shell { display: block; }
+      .brand { padding: 0; }
+      .nav-label, .sidebar-bottom { display: none; }
+      .sidebar nav { display: flex; gap: 3px; margin-left: auto; }
+      .nav-item { width: 39px; min-height: 38px; justify-content: center; margin: 0; padding: 0; }
+      .nav-item span:not(.nav-count) { display: none; }
+      .nav-item .nav-count { position: absolute; width: 15px; height: 15px; margin: -24px 0 0 24px; font-size: 8px; }
+      main { width: 100%; margin: 0; }
+      .topbar { height: 54px; padding: 0 18px; }
+      .date-label { display: none; }
+      .content { padding: 27px 18px 40px; }
+      .welcome-row { align-items: flex-start; }
+      .welcome-row .primary-button { min-height: 38px; padding: 0 11px; }
+      .welcome-row .primary-button span { display: none; }
+      .stats-grid { gap: 9px; margin-top: 22px; }
+      .stat-card { min-height: 105px; padding: 13px; }
+      .stat-number { font-size: 22px; }
+      .section-heading { margin-top: 27px; }
+      .list-toolbar { align-items: stretch; flex-direction: column; }
+      .filter-tabs { overflow-x: auto; }
+      .toolbar-right { justify-content: space-between; }
+      .search-wrap { flex: 1; }
+      .search-input { width: 100%; }
+      .subject-select { max-width: 125px; }
+      .review-banner { padding: 13px; }
+      .banner-copy { max-width: 205px; line-height: 1.5; }
+      .question-card { padding: 14px; }
+    }
+    @media (max-width: 400px) {
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .stat-top { font-size: 10px; }
+      .progress-ring { width: 52px; height: 52px; }
+      .progress-ring::before { width: 40px; height: 40px; }
+      .filter-tab { padding: 8px 9px; white-space: nowrap; }
+      .question-bottom { align-items: flex-start; flex-direction: column; }
+      .card-actions { align-self: flex-end; }
+      .banner-button { padding: 0 9px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="오답노트 홈">
+        <span class="brand-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="21" height="21" aria-hidden="true"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H20v17H7.5A2.5 2.5 0 0 0 5 21.5z"/><path d="M5 4.5v17M9 7h7M9 11h7"/></svg>
+        </span>
+        <span class="brand-name">오답<span>노트</span></span>
+      </a>
+      <div class="nav-label">학습 메뉴</div>
+      <nav aria-label="주요 메뉴">
+        <button class="nav-item active" type="button" data-view="all">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>전체 오답노트</span><span class="nav-count" id="nav-count">0</span>
+        </button>
+        <button class="nav-item" type="button" data-view="unreviewed">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span>복습할 문제</span>
+        </button>
+        <button class="nav-item" type="button" data-view="reviewed">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m5 12 4 4L19 6"/><circle cx="12" cy="12" r="9"/></svg>
+          <span>복습 완료</span>
+        </button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="focus-card">
+          <div class="focus-icon">✦</div>
+          <strong>꾸준함이 실력이 돼요</strong>
+          <p>오늘 틀린 문제를 다시 보면<br>기억에 더 오래 남아요.</p>
+        </div>
+        <div class="profile">
+          <div class="avatar">공부</div>
+          <div><div class="profile-name">나의 학습 노트</div><div class="profile-caption">오늘도 한 걸음씩</div></div>
+        </div>
+      </div>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div class="breadcrumb">내 학습 공간 <span style="padding:0 7px;color:#c4c6cf">/</span> <strong>오답노트</strong></div>
+        <div class="top-actions">
+          <span class="date-label" id="today-label"></span>
+          <button class="icon-button" id="top-review" type="button" aria-label="복습 시작" title="복습 시작">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M4.9 9A7.5 7.5 0 0 1 18 6.5L20 12M4 17v-5h5"/><path d="M19.1 15A7.5 7.5 0 0 1 6 17.5L4 12"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="content">
+        <section class="welcome-row">
+          <div>
+            <div class="eyebrow">MY STUDY SPACE</div>
+            <h1>틀린 문제, 다시 보면 내 실력!</h1>
+            <p class="subtitle">오답을 기록하고 반복해서 복습해 보세요.</p>
+          </div>
+          <button class="primary-button" id="add-open" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            <span>오답 기록하기</span>
+          </button>
+        </section>
+
+        <section class="stats-grid" aria-label="학습 통계">
+          <div class="stat-card">
+            <div class="stat-top"><span>전체 오답</span><span class="stat-icon purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H20v17H7.5A2.5 2.5 0 0 0 5 21.5z"/><path d="M5 4.5v17"/></svg></span></div>
+            <div class="stat-number" id="total-count">0<small>문제</small></div>
+            <div class="stat-foot">차곡차곡 쌓이는 나의 기록</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top"><span>복습 대기</span><span class="stat-icon orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span></div>
+            <div class="stat-number" id="pending-count">0<small>문제</small></div>
+            <div class="stat-foot">오늘 다시 풀어볼 문제</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top"><span>복습 완료</span><span class="stat-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m5 12 4 4L19 6"/><circle cx="12" cy="12" r="9"/></svg></span></div>
+            <div class="stat-number" id="reviewed-count">0<small>문제</small></div>
+            <div class="stat-foot">다시 확인한 문제</div>
+          </div>
+          <div class="stat-card progress-card">
+            <div class="progress-copy">
+              <div class="stat-top"><span>복습 달성률</span></div>
+              <div class="stat-number" id="progress-value">0<small>%</small></div>
+              <div class="stat-foot">한 문제씩 함께 채워가요</div>
+            </div>
+            <div class="progress-ring" id="progress-ring" style="--progress:0%"><span id="ring-value">0%</span></div>
+          </div>
+        </section>
+
+        <section class="section-heading">
+          <div><h2>오늘의 복습</h2><p id="review-caption">잊기 전에 한 번 더 확인해 보세요.</p></div>
+        </section>
+        <div class="review-banner">
+          <div class="banner-left">
+            <div class="banner-symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v3m0 12v3M3 12h3m12 0h3"/><circle cx="12" cy="12" r="7"/><path d="M12 9v3l2 1"/></svg></div>
+            <div><div class="banner-title">복습으로 오래 기억하기</div><div class="banner-copy" id="banner-copy">오답을 다시 풀며 헷갈리는 개념을 정리해요.</div></div>
+          </div>
+          <button class="banner-button" id="review-start" type="button">복습 시작하기&nbsp; →</button>
+        </div>
+
+        <section class="section-heading">
+          <div><h2>나의 오답노트</h2><p>틀린 문제를 모아보고 복습 상태를 관리해요.</p></div>
+          <button class="text-button" id="clear-filters" type="button">필터 초기화</button>
+        </section>
+        <div class="list-toolbar">
+          <div class="filter-tabs" role="group" aria-label="복습 상태 필터">
+            <button type="button" class="filter-tab active" data-filter="all">전체</button>
+            <button type="button" class="filter-tab" data-filter="unreviewed">복습 대기</button>
+            <button type="button" class="filter-tab" data-filter="reviewed">복습 완료</button>
+          </div>
+          <div class="toolbar-right">
+            <label class="search-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4"/></svg>
+              <input class="search-input" id="search-input" type="search" placeholder="문제 검색하기" aria-label="문제 검색하기">
+            </label>
+            <select class="subject-select" id="subject-filter" aria-label="과목 선택"><option value="">모든 과목</option></select>
+          </div>
+        </div>
+        <section class="question-list" id="question-list" aria-live="polite"></section>
+        <footer>나만의 오답노트로 오늘도 한 뼘 성장했어요 ✦</footer>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="add-modal" role="presentation">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="add-title">
+      <div class="modal-header">
+        <div><h2 id="add-title">오답 기록하기</h2><p>틀린 문제와 정답을 기록해 두면 복습할 때 편리해요.</p></div>
+        <button class="close-button" type="button" data-close="add-modal" aria-label="닫기">×</button>
+      </div>
+      <form id="question-form">
+        <div class="form-grid">
+          <div class="field">
+            <label for="subject-input">과목 <span>*</span></label>
+            <input id="subject-input" name="subject" list="subject-options" maxlength="24" placeholder="예: 정보처리기사" required>
+            <datalist id="subject-options"><option value="정보처리기사"><option value="컴퓨터활용능력"><option value="한국사능력검정"><option value="전기기사"></datalist>
+          </div>
+          <div class="field">
+            <label for="date-input">틀린 날짜</label>
+            <input id="date-input" name="date" type="date">
+          </div>
+          <div class="field full">
+            <label for="question-input">문제 <span>*</span></label>
+            <textarea id="question-input" name="question" maxlength="500" placeholder="틀린 문제를 적어주세요." required></textarea>
+          </div>
+          <div class="field full">
+            <label for="wrong-input">내가 고른 답 / 헷갈린 부분</label>
+            <textarea id="wrong-input" name="wrongAnswer" maxlength="500" placeholder="어떤 답을 골랐고, 무엇이 헷갈렸나요?"></textarea>
+          </div>
+          <div class="field full">
+            <label for="answer-input">정답 및 해설 <span>*</span></label>
+            <textarea id="answer-input" name="answer" maxlength="1000" placeholder="정답과 기억할 해설을 적어주세요." required></textarea>
+          </div>
+          <div class="field full">
+            <label for="memo-input">나만의 메모</label>
+            <textarea id="memo-input" name="memo" maxlength="500" placeholder="다음에 같은 실수를 하지 않도록 메모해요."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="secondary-button" type="button" data-close="add-modal">취소</button>
+          <button class="primary-button" type="submit">기록 저장하기</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="review-modal" role="presentation">
+    <section class="modal review-modal" role="dialog" aria-modal="true" aria-labelledby="review-title">
+      <div class="modal-header">
+        <div><h2 id="review-title">오답 복습</h2><p>먼저 문제를 읽고 답을 떠올려 보세요.</p></div>
+        <button class="close-button" type="button" data-close="review-modal" aria-label="닫기">×</button>
+      </div>
+      <div id="review-content"></div>
+      <div class="review-modal-footer" id="review-footer"></div>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "odapnote.questions.v1";
+      const sampleQuestions = [
+        {
+          id: "sample-1",
+          subject: "정보처리기사",
+          date: "2026-12-17",
+          question: "다음 중 데이터베이스의 트랜잭션 특성(ACID)에 해당하지 않는 것은?",
+          wrongAnswer: "가용성",
+          answer: "원자성(Atomicity), 일관성(Consistency), 독립성(Isolation), 지속성(Durability)입니다. 가용성은 ACID 특성이 아닙니다.",
+          memo: "ACID 네 가지 영문 첫 글자를 기억하기!",
+          reviewed: false
+        },
+        {
+          id: "sample-2",
+          subject: "컴퓨터활용능력",
+          date: "2026-12-16",
+          question: "엑셀에서 조건에 맞는 셀의 개수를 구하는 함수는 무엇인가요?",
+          wrongAnswer: "SUMIF",
+          answer: "COUNTIF 함수입니다. SUMIF는 조건에 맞는 셀의 합계를 계산하고, COUNTIF는 개수를 셉니다.",
+          memo: "COUNT는 개수, SUM은 합계!",
+          reviewed: false
+        },
+        {
+          id: "sample-3",
+          subject: "한국사능력검정",
+          date: "2026-12-14",
+          question: "고려 광종이 실시한 정책으로, 노비를 조사하여 양인으로 해방한 제도는?",
+          wrongAnswer: "과거제",
+          answer: "노비안검법입니다. 과거제 시행 역시 광종의 업적이지만, 노비를 양인으로 해방한 제도는 노비안검법입니다.",
+          memo: "노비안검법(956), 과거제(958) 연도를 함께 외우기.",
+          reviewed: true
+        }
+      ];
+
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+      const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[char]);
+      const localDate = (date = new Date()) => {
+        const offset = date.getTimezoneOffset();
+        return new Date(date.getTime() - offset * 60000).toISOString().slice(0, 10);
+      };
+      const formatDate = value => {
+        if (!value) return "";
+        const [year, month, day] = value.split("-");
+        return `${year}.${month}.${day}`;
+      };
+      const loadQuestions = () => {
+        try {
+          const stored = localStorage.getItem(STORAGE_KEY);
+          if (stored === null) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(sampleQuestions));
+            return sampleQuestions;
+          }
+          const parsed = JSON.parse(stored);
+          if (!Array.isArray(parsed)) throw new Error("저장된 오답 데이터 형식이 올바르지 않습니다.");
+          return parsed;
+        } catch (error) {
+          console.error("오답노트를 불러오지 못했습니다.", error);
+          return sampleQuestions;
+        }
+      };
+
+      let questions = loadQuestions();
+      let activeFilter = "all";
+      let activeView = "all";
+      let reviewQueue = [];
+      let reviewIndex = 0;
+      let toastTimer;
+
+      const saveQuestions = () => {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(questions));
+          return true;
+        } catch (error) {
+          console.error("오답노트를 저장하지 못했습니다.", error);
+          showToast("저장에 실패했어요. 브라우저 저장 공간을 확인해 주세요.");
+          return false;
+        }
+      };
+      const showToast = message => {
+        const toast = $("#toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+      };
+      const setDateLabels = () => {
+        $("#today-label").textContent = new Intl.DateTimeFormat("ko-KR", {
+          year: "numeric", month: "long", day: "numeric", weekday: "short"
+        }).format(new Date());
+        $("#date-input").value = localDate();
+      };
+      const renderStats = () => {
+        const total = questions.length;
+        const reviewed = questions.filter(question => question.reviewed).length;
+        const pending = total - reviewed;
+        const progress = total ? Math.round(reviewed / total * 100) : 0;
+        $("#total-count").innerHTML = `${total}<small>문제</small>`;
+        $("#pending-count").innerHTML = `${pending}<small>문제</small>`;
+        $("#reviewed-count").innerHTML = `${reviewed}<small>문제</small>`;
+        $("#progress-value").innerHTML = `${progress}<small>%</small>`;
+        $("#ring-value").textContent = `${progress}%`;
+        $("#progress-ring").style.setProperty("--progress", `${progress}%`);
+        $("#nav-count").textContent = pending;
+        $("#review-caption").textContent = pending
+          ? `아직 복습하지 않은 ${pending}문제를 기다리고 있어요.`
+          : total ? "모든 문제를 복습했어요. 정말 잘했어요!" : "기록한 오답이 생기면 여기서 복습할 수 있어요.";
+        $("#banner-copy").textContent = pending
+          ? `${pending}개의 오답이 기다리고 있어요. 다시 풀며 확실히 내 것으로 만들어요.`
+          : total ? "오늘 복습을 모두 마쳤어요. 새 오답도 기록해 보세요!" : "오답을 기록하고 다시 풀며 헷갈리는 개념을 정리해요.";
+        $("#review-start").textContent = pending ? "복습 시작하기  →" : "전체 문제 다시 보기  →";
+      };
+      const renderSubjects = () => {
+        const select = $("#subject-filter");
+        const selected = select.value;
+        const subjects = [...new Set(questions.map(question => question.subject).filter(Boolean))].sort((a, b) => a.localeCompare(b, "ko"));
+        select.innerHTML = '<option value="">모든 과목</option>' + subjects.map(subject =>
+          `<option value="${escapeHTML(subject)}">${escapeHTML(subject)}</option>`
+        ).join("");
+        if (subjects.includes(selected)) select.value = selected;
+      };
+      const visibleQuestions = () => {
+        const query = $("#search-input").value.trim().toLocaleLowerCase("ko");
+        const subject = $("#subject-filter").value;
+        let list = [...questions];
+        if (activeView === "unreviewed" || activeFilter === "unreviewed") list = list.filter(question => !question.reviewed);
+        if (activeView === "reviewed" || activeFilter === "reviewed") list = list.filter(question => question.reviewed);
+        if (subject) list = list.filter(question => question.subject === subject);
+        if (query) list = list.filter(question =>
+          [question.subject, question.question, question.answer, question.wrongAnswer, question.memo]
+            .some(value => String(value || "").toLocaleLowerCase("ko").includes(query))
+        );
+        return list.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+      };
+      const renderQuestions = () => {
+        const list = visibleQuestions();
+        const container = $("#question-list");
+        if (!list.length) {
+          const hasQuestions = questions.length > 0;
+          container.innerHTML = `<div class="empty-state"><div class="empty-icon">${hasQuestions ? "⌕" : "✦"}</div><strong>${hasQuestions ? "검색 결과가 없어요" : "아직 기록한 오답이 없어요"}</strong><p>${hasQuestions ? "검색어나 필터를 바꿔 다시 찾아보세요." : "첫 오답을 기록하고 나만의 복습 노트를 만들어 보세요."}</p></div>`;
+          return;
+        }
+        container.innerHTML = list.map(question => `
+          <article class="question-card" data-id="${escapeHTML(question.id)}">
+            <div class="question-meta">
+              <span class="subject-tag">${escapeHTML(question.subject)}</span>
+              <span class="question-date">${formatDate(question.date)}</span>
+              <span class="status-tag ${question.reviewed ? "done" : ""}"><span class="status-dot"></span>${question.reviewed ? "복습 완료" : "복습 대기"}</span>
+            </div>
+            <h3 class="question-title">${escapeHTML(question.question)}</h3>
+            <div class="question-preview">${question.wrongAnswer ? `내가 고른 답: ${escapeHTML(question.wrongAnswer)} · ` : ""}${escapeHTML(question.answer)}</div>
+            <div class="question-bottom">
+              <span class="question-bottom-label">${question.memo ? "✦ 나만의 메모가 있어요" : "정답을 떠올린 뒤 복습해 보세요"}</span>
+              <div class="card-actions">
+                <button class="small-button" type="button" data-action="delete" data-id="${escapeHTML(question.id)}" aria-label="오답 삭제">삭제</button>
+                <button class="small-button mark-button" type="button" data-action="toggle" data-id="${escapeHTML(question.id)}">${question.reviewed ? "다시 복습하기" : "복습 완료"}</button>
+              </div>
+            </div>
+          </article>`).join("");
+      };
+      const render = () => {
+        renderStats();
+        renderSubjects();
+        renderQuestions();
+        $$(".nav-item").forEach(button => button.classList.toggle("active", button.dataset.view === activeView));
+        $$(".filter-tab").forEach(button => button.classList.toggle("active", button.dataset.filter === activeFilter));
+      };
+      const openModal = id => {
+        const modal = document.getElementById(id);
+        modal.classList.add("open");
+        document.body.style.overflow = "hidden";
+        const focusTarget = id === "add-modal" ? $("#subject-input") : $(".close-button", modal);
+        setTimeout(() => focusTarget.focus(), 0);
+      };
+      const closeModal = id => {
+        document.getElementById(id).classList.remove("open");
+        if (!$(".modal-backdrop.open")) document.body.style.overflow = "";
+      };
+      const setReviewed = (id, reviewed) => {
+        const question = questions.find(item => item.id === id);
+        if (!question) return false;
+        const previousValue = question.reviewed;
+        question.reviewed = reviewed;
+        if (saveQuestions()) return true;
+        question.reviewed = previousValue;
+        return false;
+      };
+      const reviewableQuestions = () => {
+        const pending = questions.filter(question => !question.reviewed);
+        return pending.length ? pending : [...questions];
+      };
+      const renderReviewCard = () => {
+        if (!reviewQueue.length) {
+          $("#review-content").innerHTML = '<div class="empty-state"><div class="empty-icon">✦</div><strong>복습할 문제가 없어요</strong><p>오답을 기록하면 여기서 다시 확인할 수 있어요.</p></div>';
+          $("#review-footer").innerHTML = '<button class="secondary-button" type="button" data-close="review-modal">닫기</button>';
+          return;
+        }
+        const question = reviewQueue[reviewIndex];
+        const alreadyReviewed = question.reviewed;
+        $("#review-content").innerHTML = `
+          <div class="review-progress">${reviewIndex + 1} / ${reviewQueue.length} 문제</div>
+          <div class="review-question">
+            <span class="subject-tag">${escapeHTML(question.subject)}</span>
+            <h3>${escapeHTML(question.question)}</h3>
+          </div>
+          ${question.wrongAnswer ? `<div class="question-preview" style="margin-bottom:10px">내가 헷갈린 답: ${escapeHTML(question.wrongAnswer)}</div>` : ""}
+          <div class="review-answer" id="review-answer">
+            <h4>정답 및 해설</h4>
+            <p>${escapeHTML(question.answer)}</p>
+            ${question.memo ? `<div class="review-note">✦ ${escapeHTML(question.memo)}</div>` : ""}
+          </div>`;
+        $("#review-footer").innerHTML = `
+          <button class="secondary-button" type="button" data-close="review-modal">그만하기</button>
+          <button class="primary-button" type="button" id="review-action">${alreadyReviewed ? "정답 확인하기" : "정답 확인하기"}</button>`;
+        $("#review-action").addEventListener("click", () => {
+          const answer = $("#review-answer");
+          if (!answer.classList.contains("visible")) {
+            answer.classList.add("visible");
+            $("#review-action").textContent = reviewIndex < reviewQueue.length - 1 ? "확인하고 다음 문제 →" : alreadyReviewed ? "복습 마치기" : "복습 완료하기";
+            return;
+          }
+          if (!question.reviewed && !setReviewed(question.id, true)) return;
+          if (reviewIndex < reviewQueue.length - 1) {
+            reviewIndex += 1;
+            renderReviewCard();
+          } else {
+            closeModal("review-modal");
+            render();
+            showToast("복습을 마쳤어요. 정말 잘했어요!");
+          }
+        });
+      };
+      const startReview = () => {
+        reviewQueue = reviewableQuestions();
+        reviewIndex = 0;
+        if (!reviewQueue.length) {
+          showToast("먼저 복습할 오답을 기록해 보세요.");
+          return;
+        }
+        openModal("review-modal");
+        renderReviewCard();
+      };
+
+      setDateLabels();
+      render();
+
+      $("#add-open").addEventListener("click", () => openModal("add-modal"));
+      $("#review-start").addEventListener("click", startReview);
+      $("#top-review").addEventListener("click", startReview);
+      $("#question-form").addEventListener("submit", event => {
+        event.preventDefault();
+        const formData = new FormData(event.currentTarget);
+        const question = {
+          id: globalThis.crypto?.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+          subject: String(formData.get("subject")).trim(),
+          date: String(formData.get("date") || localDate()),
+          question: String(formData.get("question")).trim(),
+          wrongAnswer: String(formData.get("wrongAnswer") || "").trim(),
+          answer: String(formData.get("answer")).trim(),
+          memo: String(formData.get("memo") || "").trim(),
+          reviewed: false
+        };
+        questions.unshift(question);
+        if (!saveQuestions()) {
+          questions.shift();
+          return;
+        }
+        event.currentTarget.reset();
+        $("#date-input").value = localDate();
+        closeModal("add-modal");
+        activeView = "all";
+        activeFilter = "all";
+        $("#search-input").value = "";
+        $("#subject-filter").value = "";
+        render();
+        showToast("오답을 기록했어요. 복습 때 다시 만나요!");
+      });
+      $$(".nav-item").forEach(button => button.addEventListener("click", () => {
+        activeView = button.dataset.view;
+        activeFilter = "all";
+        render();
+      }));
+      $$(".filter-tab").forEach(button => button.addEventListener("click", () => {
+        activeFilter = button.dataset.filter;
+        activeView = "all";
+        render();
+      }));
+      $("#search-input").addEventListener("input", renderQuestions);
+      $("#subject-filter").addEventListener("change", renderQuestions);
+      $("#clear-filters").addEventListener("click", () => {
+        activeFilter = "all";
+        activeView = "all";
+        $("#search-input").value = "";
+        $("#subject-filter").value = "";
+        render();
+      });
+      $("#question-list").addEventListener("click", event => {
+        const button = event.target.closest("button[data-action]");
+        if (!button) return;
+        const { action, id } = button.dataset;
+        if (action === "toggle") {
+          const question = questions.find(item => item.id === id);
+          if (!question || !setReviewed(id, !question.reviewed)) return;
+          render();
+          showToast(question.reviewed ? "복습 완료로 표시했어요." : "복습 대기로 변경했어요.");
+        }
+        if (action === "delete") {
+          const index = questions.findIndex(item => item.id === id);
+          if (index < 0) return;
+          const [removed] = questions.splice(index, 1);
+          if (!saveQuestions()) {
+            questions.splice(index, 0, removed);
+            return;
+          }
+          render();
+          showToast("오답 기록을 삭제했어요.");
+        }
+      });
+      document.addEventListener("click", event => {
+        const closeButton = event.target.closest("[data-close]");
+        if (closeButton) closeModal(closeButton.dataset.close);
+        if (event.target.classList.contains("modal-backdrop")) closeModal(event.target.id);
+      });
+      document.addEventListener("keydown", event => {
+        if (event.key === "Escape") $$(".modal-backdrop.open").forEach(modal => closeModal(modal.id));
+      });
+    })();
+  </script>
+</body>
+</html>
